@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Environmental Initiative Reports - NTS Global Voyage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        <span>{{ message }}</span>
+                        <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <header class="header">
+        <div class="nav-container">
+            <div class="nav-left">
+                <div class="logo">
+                    <img src="{{ url_for('static', filename='images/nts_global_logo.png') }}" alt="NTS Global Voyage Logo" class="logo-image">
+                    <span>NTS Global Voyage</span>
+                </div>
+            </div>
+            
+            <nav class="nav-main">
+                <a href="#" class="nav-link">Home</a>
+                <a href="#" class="nav-link">Bookings</a>
+                <a href="#" class="nav-link">Explore</a>
+                <a href="#" class="nav-link active">Reports</a>
+                <a href="#" class="nav-link dropdown" onclick="toggleDropdown('profile-dropdown')">
+                    Profile
+                    <i class="fas fa-chevron-down"></i>
+                    <div class="dropdown-menu" id="profile-dropdown">
+                        <a href="#" class="dropdown-item">My Profile</a>
+                        <a href="#" class="dropdown-item">Settings</a>
+                        <a href="#" class="dropdown-item">Logout</a>
+                    </div>
+                </a>
+            </nav>
+            
+            <div class="nav-right">
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search reports..." onkeyup="searchReports(this.value)">
+                </div>
+                <div class="nav-icons">
+
+
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="page-header">
+            <div class="breadcrumb">
+                <span>Home</span>
+                <i class="fas fa-chevron-right"></i>
+                <span>Environmental Initiative</span>
+                <i class="fas fa-chevron-right"></i>
+                <span>My Reports</span>
+            </div>
+            <div class="title-section">
+                <h1>Environmental Initiative Reports</h1>
+                <button class="btn-new-report" onclick="openNewReport()">
+                    <i class="fas fa-plus"></i>
+                    New Report
+                </button>
+            </div>
+        </div>
+
+        <div class="summary-cards">
+            <div class="card" onclick="filterByStatus('all')">
+                <div class="card-icon blue">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="card-content">
+                    <div class="card-number" id="total-reports">24</div>
+                    <div class="card-label">Total Reports</div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="filterByStatus('approved')">
+                <div class="card-icon green">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="card-content">
+                    <div class="card-number" id="approved-reports">15</div>
+                    <div class="card-label">Approved</div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="filterByStatus('pending')">
+                <div class="card-icon yellow">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="card-content">
+                    <div class="card-number" id="pending-reports">6</div>
+                    <div class="card-label">Pending</div>
+                </div>
+            </div>
+            
+            <div class="card" onclick="filterByStatus('in-progress')">
+                <div class="card-icon light-blue">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="card-content">
+                    <div class="card-number" id="in-progress-reports">3</div>
+                    <div class="card-label">In Progress</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-filter-bar">
+            <div class="search-section">
+                <div class="search-input">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search reports..." onkeyup="searchReports(this.value)">
+                </div>
+            </div>
+            <div class="filter-section">
+                <div class="filter-dropdown" onclick="toggleFilterDropdown('status-dropdown', event)">
+                    <i class="fas fa-bars"></i>
+                    <span id="status-filter-text">Status</span>
+                    <i class="fas fa-chevron-down"></i>
+                    <div class="dropdown-menu" id="status-dropdown">
+                        <a href="#" class="dropdown-item" onclick="filterByStatus('all'); return false;">All Status</a>
+                        <a href="#" class="dropdown-item" onclick="filterByStatus('approved'); return false;">Approved</a>
+                        <a href="#" class="dropdown-item" onclick="filterByStatus('pending'); return false;">Pending</a>
+                        <a href="#" class="dropdown-item" onclick="filterByStatus('in-progress'); return false;">In Progress</a>
+                    </div>
+                </div>
+                <div class="filter-dropdown" onclick="toggleFilterDropdown('date-dropdown', event)">
+                    <i class="fas fa-calendar"></i>
+                    <span id="date-filter-text">Date Range</span>
+                    <i class="fas fa-chevron-down"></i>
+                    <div class="dropdown-menu" id="date-dropdown">
+                        <a href="#" class="dropdown-item" onclick="filterByDate('all'); return false;">All Time</a>
+                        <a href="#" class="dropdown-item" onclick="filterByDate('today'); return false;">Today</a>
+                        <a href="#" class="dropdown-item" onclick="filterByDate('week'); return false;">This Week</a>
+                        <a href="#" class="dropdown-item" onclick="filterByDate('month'); return false;">This Month</a>
+                        <a href="#" class="dropdown-item" onclick="filterByDate('year'); return false;">This Year</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="reports-table">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable('id')">Report ID <i class="fas fa-sort"></i></th>
+                        <th onclick="sortTable('title')">Report Title <i class="fas fa-sort"></i></th>
+                        <th onclick="sortTable('submission_date')">Submission Date <i class="fas fa-sort"></i></th>
+                        <th onclick="sortTable('category')">Category <i class="fas fa-sort"></i></th>
+                        <th onclick="sortTable('status')">Status <i class="fas fa-sort"></i></th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="reports-table-body">
+                    {% for report in reports %}
+                    <tr data-report-id="{{ report.id }}">
+                        <td>{{ report.id }}</td>
+                        <td>{{ report.title }}</td>
+                        <td>{{ report.submission_date }}</td>
+                        <td>{{ report.category }}</td>
+                        <td><span class="status {{ report.status }}">• {{ report.status.replace('-', ' ').title() }}</span></td>
+                        <td>
+                            <div class="action-menu" onclick="toggleActionMenu('{{ report.id }}')">
+                                <i class="fas fa-ellipsis-h"></i>
+                                <div class="action-dropdown" id="action-{{ report.id }}">
+                                    <a href="#" class="action-item" onclick="viewReport('{{ report.id }}')">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <a href="#" class="action-item" onclick="editReport('{{ report.id }}')">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+                                    <a href="#" class="action-item" onclick="downloadReport('{{ report.id }}')">
+                                        <i class="fas fa-download"></i> Download
+                                    </a>
+                                    <a href="#" class="action-item delete" onclick="deleteReport('{{ report.id }}')">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </a>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination-container">
+            <div class="pagination-info">
+                Showing <span id="start-index">1</span>-<span id="end-index">5</span> of <span id="total-count">24</span> reports
+            </div>
+            <div class="pagination-controls">
+                <button class="pagination-btn" onclick="changePage('prev')" id="prev-btn">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="pagination-btn active" onclick="changePage(1)" data-page="1">1</button>
+                <button class="pagination-btn" onclick="changePage(2)" data-page="2">2</button>
+                <button class="pagination-btn" onclick="changePage(3)" data-page="3">3</button>
+                <button class="pagination-btn" onclick="changePage('next')" id="next-btn">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal" id="new-report-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Report</h2>
+                <button class="modal-close" onclick="closeModal('new-report-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="new-report-form">
+                    <div class="form-group">
+                        <label for="report-title">Report Title</label>
+                        <input type="text" id="report-title" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-category">Category</label>
+                        <select id="report-category" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="Waste Management">Waste Management</option>
+                            <option value="Energy Usage">Energy Usage</option>
+                            <option value="Water Conservation">Water Conservation</option>
+                            <option value="Carbon Footprint">Carbon Footprint</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-description">Description</label>
+                        <textarea id="report-description" name="description" rows="4"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" onclick="closeModal('new-report-modal')" class="btn-secondary">Cancel</button>
+                        <button type="submit" class="btn-primary">Create Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="view-report-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="view-report-title">Report Details</h2>
+                <button class="modal-close" onclick="closeModal('view-report-modal')">×</button>
+            </div>
+            <div class="modal-body" id="view-report-content">
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="edit-report-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Report</h2>
+                <button class="modal-close" onclick="closeModal('edit-report-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-report-form">
+                    <input type="hidden" id="edit-report-id" name="id">
+                    <div class="form-group">
+                        <label for="edit-report-title">Report Title</label>
+                        <input type="text" id="edit-report-title" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-report-category">Category</label>
+                        <select id="edit-report-category" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="Waste Management">Waste Management</option>
+                            <option value="Energy Usage">Energy Usage</option>
+                            <option value="Water Conservation">Water Conservation</option>
+                            <option value="Carbon Footprint">Carbon Footprint</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-report-status">Status</label>
+                        <select id="edit-report-status" name="status" required>
+                            <option value="pending">Pending</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="approved">Approved</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-report-description">Description</label>
+                        <textarea id="edit-report-description" name="description" rows="4"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" onclick="closeModal('edit-report-modal')" class="btn-secondary">Cancel</button>
+                        <button type="submit" class="btn-primary">Update Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html> 
